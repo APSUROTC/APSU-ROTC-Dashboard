@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>APSU ROTC Dashboard</title>
-<meta name="claude:search" content="A one-stop dashboard for an Army ROTC program at Austin Peay State University: announcements, cadet leaders, training resources, an events calendar, weekly PT and lab plans, the battle rhythm, AFT scores and named workout results, and contacts with a share QR code. Red, white and black bulletin-board style, mobile friendly. Also known as a cadet battalion information board or training schedule page.">
+<meta name="claude:search" content="A one-stop dashboard for an Army ROTC program at Austin Peay State University: notices, uniform of the day, announcements, a joining section for prospective cadets, cadet leaders, training resources, an events calendar, weekly PT and lab plans, the battle rhythm, AFT scores and named workout results, photos, and contacts with social links and a share QR code. Red, white and black bulletin-board style, mobile friendly. Also known as a cadet battalion information board or training schedule page.">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -70,9 +70,20 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
     <div class="status" id="today-label">Loading…</div>
   </div>
   <nav class="nav" aria-label="Sections">
-    <a href="#news">News</a><a href="#leaders">Leaders</a><a href="#resources">Resources</a><a href="#calendar">Calendar</a><a href="#pt">PT</a><a href="#lab">Lab</a><a href="#rhythm">Battle rhythm</a><a href="#aft">AFT</a><a href="#workouts">Workouts</a><a href="#contacts">Contacts</a>
+    <a href="#news">News</a><a href="#join">Join</a><a href="#leaders">Leaders</a><a href="#resources">Resources</a><a href="#calendar">Calendar</a><a href="#pt">PT</a><a href="#lab">Lab</a><a href="#rhythm">Battle rhythm</a><a href="#aft">AFT</a><a href="#workouts">Workouts</a><a href="#photos">Photos</a><a href="#contacts">Contacts</a>
   </nav>
 </header>
+
+<style>
+.alert{background:#141414;color:#fff;padding:14px max(5vw,16px);font-weight:600}
+.alert .wrap{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.alert b{color:#ff8a98;white-space:nowrap}
+.uod{border-bottom:1px solid var(--rule);padding:12px max(5vw,16px);background:var(--panel)}
+.uod .wrap{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.uod b{font-family:"Saira Condensed",sans-serif;font-size:20px;color:var(--red);white-space:nowrap}
+</style>
+<div class="alert" id="alert" hidden><div class="wrap"><b>Notice</b><span id="alert-text"></span></div></div>
+<div class="uod"><div class="wrap"><b>Uniform of the day</b><span id="uod-text"></span></div></div>
 
 <style>
 .board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:28px}
@@ -113,6 +124,27 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       </div>
     </div>
     
+  </div>
+</section>
+
+<style>
+.join{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px;align-items:start}
+.join ul{margin:0;padding-left:1.2em}
+.join li{margin-bottom:8px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--redbg);color:#fff;border-radius:6px;font-weight:700;text-decoration:none;margin-top:16px}
+@media(max-width:760px){.join{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="join" style="background:color-mix(in srgb,var(--red) 7%,var(--bg))">
+  <div class="wrap">
+    <div class="sec-head"><h2>Interested in joining?</h2><p>For APSU students and incoming freshmen</p></div>
+    <div class="join">
+      <div>
+        <div id="join-points"></div>
+        <a class="cta" href="https://www.goarmy.com/careers-and-jobs/find-your-path/army-officers/rotc">Learn about Army ROTC at goarmy.com</a>
+      </div>
+      <div id="join-contact"></div>
+    </div>
+    <a class="top" href="#top">Back to top ↑</a>
   </div>
 </section>
 
@@ -275,6 +307,20 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 </section>
 
 <style>
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.gallery figure{margin:0}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block;background:var(--panel)}
+.gallery figcaption{font-size:14px;color:var(--soft);margin-top:6px}
+</style>
+<section class="band" id="photos">
+  <div class="wrap">
+    <div class="sec-head"><h2>Photos</h2><p>Labs, field training and ceremonies</p></div>
+    <div class="gallery" id="gallery"></div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
 .contact{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
 .share{border:1px solid var(--rule);border-radius:8px;padding:16px;background:var(--bg)}
 .share label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:6px}
@@ -291,6 +337,8 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
       <div>
         <div class="cols" id="contact-list"></div>
         <ul class="links" id="link-list"></ul>
+        <h3 style="font-size:22px;margin-top:24px">Follow us</h3>
+        <ul class="links" id="social-list"></ul>
       </div>
       <details class="share" open>
         <summary>Share this page</summary>
@@ -316,16 +364,6 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 .edit .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
 #edit-msg{font-size:14px;color:var(--soft)}
 </style>
-<section class="band" id="update">
-  <div class="wrap">
-    <details class="edit">
-      <summary>Update the data</summary>
-      <p class="sample">All content lives in one block of data. Edit it here and press Apply to preview your changes in this browser. To publish them for everyone, paste the same data into index.html on GitHub (or ask Claude to update it).</p>
-      <textarea id="data-box" aria-label="Dashboard data" spellcheck="false"></textarea>
-      <div class="row"><button class="btn" id="apply">Apply</button><button class="btn" id="reset">Reset</button><span id="edit-msg" role="status"></span></div>
-    </details>
-  </div>
-</section>
 <div class="uni"><div class="wrap"><img src="apsu-wordmark.png" alt="Austin Peay State University, Clarksville, Tennessee"><p>Army ROTC at Austin Peay State University</p></div></div>
 <footer class="foot">
   <div class="wrap"><span>Austin Peay State University · Army ROTC</span><a href="#top">Back to top ↑</a></div>
@@ -335,6 +373,11 @@ details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;f
 <script>
 {
 const SAMPLE = {
+  alert: "",
+  uniform: "",
+  join: { contact: null, points: [] },
+  photos: [],
+  socials: [],
   announcements: [],
   events: [],
   leaders: { staff: [], companies: [] },
@@ -360,8 +403,7 @@ const SAMPLE = {
   ]
 };
 
-let D;
-try { D = JSON.parse(localStorage.getItem('apsu-rotc-data')) || SAMPLE; } catch(e) { D = SAMPLE; }
+const D = SAMPLE;
 
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
@@ -377,6 +419,13 @@ const EMPTY = t => `<p class="sample">${esc(t)}</p>`;
 const total = p => p.reduce((a,b) => a + Number(b||0), 0);
 
 function render(){
+  $('alert').hidden = !D.alert; $('alert-text').textContent = D.alert || '';
+  $('uod-text').textContent = D.uniform || 'To be posted';
+  $('join-points').innerHTML = (D.join?.points||[]).length ? `<ul>${D.join.points.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : EMPTY('Details on scholarships, eligibility and how to enroll are coming soon.');
+  const jc = D.join?.contact;
+  $('join-contact').innerHTML = jc ? `<div class="card"><span class="role">${esc(jc.role||'Recruiting')}</span><b>${esc(jc.name)}</b>${jc.phone?`<span>${esc(jc.phone)}</span><br>`:''}${jc.email?`<a href="mailto:${esc(jc.email)}">${esc(jc.email)}</a>`:''}</div>` : `<div class="card"><span class="role">Recruiting contact</span><span>Coming soon</span></div>`;
+  $('gallery').innerHTML = (D.photos||[]).map(ph => `<figure><img src="${esc(ph.src)}" alt="${esc(ph.caption||'')}" loading="lazy"><figcaption>${esc(ph.caption||'')}</figcaption></figure>`).join('') || EMPTY('Photos coming soon.');
+  $('social-list').innerHTML = (D.socials||[]).map(l => `<li><a href="${esc(safeUrl(l.url))}">${esc(l.title)}</a></li>`).join('') || '<li class="sample">Social media links coming soon.</li>';
   $('today-label').textContent = `${DAYS[today.getDay()]}, ${fmt(today)}, ${today.getFullYear()}`;
 
   const r = (D.rhythm||[]).find(x => x.day === todayName);
@@ -496,19 +545,6 @@ $('copy-url').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText($('share-url').value); $('copy-url').textContent = 'Copied'; }
   catch(e) { $('copy-url').textContent = 'Select and copy the address above'; }
   setTimeout(() => $('copy-url').textContent = 'Copy link', 2000);
-});
-
-// Data editor
-$('data-box').value = JSON.stringify(D, null, 2);
-$('apply').addEventListener('click', () => {
-  try { D = JSON.parse($('data-box').value); render(); $('edit-msg').textContent = 'Applied. Saved in this browser only.';
-    try { localStorage.setItem('apsu-rotc-data', JSON.stringify(D)); } catch(e) {} }
-  catch(e) { $('edit-msg').textContent = 'That data has a formatting error: ' + e.message; }
-});
-$('reset').addEventListener('click', () => {
-  D = SAMPLE; $('data-box').value = JSON.stringify(D, null, 2); render();
-  try { localStorage.removeItem('apsu-rotc-data'); } catch(e) {}
-  $('edit-msg').textContent = 'Back to the published data.';
 });
 
 render(); drawQr();
