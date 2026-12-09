@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APSU ROTC Dashboard</title>
+<meta name="claude:search" content="A one-stop dashboard for an Army ROTC program at Austin Peay State University: announcements, cadet leaders, training resources, an events calendar, weekly PT and lab plans, the battle rhythm, AFT scores and named workout results, and contacts with a share QR code. Red, white and black bulletin-board style, mobile friendly. Also known as a cadet battalion information board or training schedule page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday working board for cadets and cadre, crisp and orderly
+   IDEA the battalion bulletin board and training schedule sheet: red header strip, ruled rows, hanging times
+   PICTURE the "Today" board at the top: today's battle rhythm as a big hanging-time list beside news and what's next
+   COLOUR APSU red #c8102e dominant in full-width bands, black ink, white ground, warm grey rules; night is near-black with brighter red
+   TYPE Saira Condensed for headings and times, Inter for text
+   LAYOUT laptop: red header with nav, then a three-column Today board; sections stack below as full-width bands. Phone: one column in the same order */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121011);--ink:light-dark(#141414,#f2eeee);--soft:light-dark(#5b5557,#b9b1b3);--rule:light-dark(#e4dfdf,#2f2a2b);--panel:light-dark(#f7f4f4,#1b1718);--red:light-dark(#c8102e,#ff4b62);--redbg:#c8102e;--gold:light-dark(#8a6a12,#e0be5a);--ok:light-dark(#1f7a3e,#5fd08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,40px);font-weight:800}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--panel)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 20px;margin-bottom:20px;border-bottom:3px solid var(--red);padding-bottom:10px}
+.sec-head p{margin:0;color:var(--soft)}
+.top{font-size:14px;color:var(--red);font-weight:600;text-decoration:none;display:inline-block;margin-top:18px}
+.sample{font-size:13px;color:var(--soft)}
+a{color:var(--red)}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--bg);border-radius:6px;cursor:pointer;font-weight:600}
+.btn[aria-pressed=true]{background:var(--redbg);border-color:var(--redbg);color:#fff}
+select,input{min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);padding:0 10px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:600}}
+</style>
+</head>
+<body id="top">
+
+<style>
+.hdr{background:var(--redbg);color:#fff;padding:22px max(5vw,16px) 0}
+.hdr .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center}
+.crest{width:64px;height:76px}
+.hdr h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+.hdr .sub{margin:4px 0 0;font-size:15px;opacity:.92}
+.status{font-size:14px;text-align:right;opacity:.92;white-space:nowrap}
+.nav{display:flex;gap:4px;overflow-x:auto;margin:18px auto 0;max-width:1240px;scrollbar-width:none}
+.nav a{flex:none;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:12px 14px;border-radius:8px 8px 0 0;min-height:44px}
+.nav a:hover{background:rgba(0,0,0,.18)}
+@media(max-width:600px){.hdr .wrap{grid-template-columns:auto minmax(0,1fr)}.status{grid-column:1/-1;text-align:left}.crest{width:48px;height:58px}}
+</style>
+<header class="hdr">
+  <div class="wrap">
+    <svg class="crest" viewBox="0 0 64 76" aria-label="Logo placeholder" role="img">
+      <path d="M32 2 60 12v26c0 18-12 30-28 36C16 68 4 56 4 38V12Z" fill="#141414" stroke="#fff" stroke-width="3"/>
+      <path d="M32 8 54 16v22c0 14-9 24-22 29V8Z" fill="#000" opacity=".35"/>
+      <path d="m32 22 4.2 8.6 9.4 1.4-6.8 6.6 1.6 9.4L32 43.6 23.6 48l1.6-9.4-6.8-6.6 9.4-1.4Z" fill="#fff"/>
+      <text x="32" y="64" text-anchor="middle" font-family="Saira Condensed,Arial Narrow,sans-serif" font-weight="800" font-size="10" fill="#fff">APSU</text>
+    </svg>
+    <div>
+      <h1>APSU Army ROTC</h1>
+      <p class="sub">Austin Peay State University · Clarksville, Tennessee</p>
+    </div>
+    <div class="status" id="today-label">Loading…</div>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <a href="#news">News</a><a href="#leaders">Leaders</a><a href="#resources">Resources</a><a href="#calendar">Calendar</a><a href="#pt">PT</a><a href="#lab">Lab</a><a href="#rhythm">Battle rhythm</a><a href="#aft">AFT</a><a href="#workouts">Workouts</a><a href="#contacts">Contacts</a>
+  </nav>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);gap:28px}
+.board h3{font-size:24px;font-weight:700;margin-bottom:12px}
+.today-list{list-style:none;margin:0;padding:0}
+.today-list li{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid var(--rule)}
+.today-list .t{font-family:"Saira Condensed",sans-serif;font-weight:800;font-size:30px;line-height:1;color:var(--red);white-space:nowrap}
+.today-list b{display:block}
+.today-list span{color:var(--soft);font-size:15px}
+.today-list li.now{background:color-mix(in srgb,var(--red) 8%,transparent);border-top-color:var(--red)}
+.news article{padding:12px 0;border-top:1px solid var(--rule)}
+.news time{font-size:13px;color:var(--soft);font-weight:600}
+.news h4{margin:2px 0 4px;font-size:17px}
+.news p{margin:0;font-size:15px}
+.pin{display:inline-block;background:var(--redbg);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:4px;margin-left:6px;vertical-align:2px}
+.next .ev{display:grid;grid-template-columns:3.4em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.datebox{text-align:center;border:2px solid var(--ink);border-radius:6px;line-height:1.1;padding:4px 0;font-family:"Saira Condensed",sans-serif}
+.datebox small{display:block;font-size:12px;font-weight:700;background:var(--ink);color:var(--bg);margin:-4px 0 2px}
+.datebox strong{font-size:24px}
+.next span{font-size:14px;color:var(--soft)}
+@media(max-width:980px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.board .next{grid-column:1/-1}}
+@media(max-width:640px){.board{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="news">
+  <div class="wrap">
+    <div class="board">
+      <div>
+        <h3 id="today-head">Today</h3>
+        <ul class="today-list" id="today-list"></ul>
+      </div>
+      <div class="news">
+        <h3>Announcements</h3>
+        <div id="news-list"></div>
+      </div>
+      <div class="next">
+        <h3>Coming up</h3>
+        <div id="next-list"></div>
+      </div>
+    </div>
+    
+  </div>
+</section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{border:1px solid var(--rule);border-radius:8px;padding:14px 16px;background:var(--bg)}
+.card b{display:block}
+.card span{color:var(--soft);font-size:15px}
+.card .role{font-size:13px;font-weight:700;color:var(--red)}
+.fold{border-top:1px solid var(--rule)}
+.fold summary{font-size:18px}
+.res{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px 24px}
+.res li{padding:8px 0;border-bottom:1px solid var(--rule)}
+.res small{display:block;color:var(--soft)}
+</style>
+<section class="band alt" id="leaders">
+  <div class="wrap">
+    <div class="sec-head"><h2>Cadet leaders</h2><p>Chain of command</p></div>
+    <details class="fold" open><summary>Battalion staff</summary><div class="cols" id="leaders-staff"></div></details>
+    <details class="fold"><summary>Company leadership</summary><div class="cols" id="leaders-co" style="margin-bottom:12px"></div></details>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<section class="band" id="resources">
+  <div class="wrap">
+    <div class="sec-head"><h2>Training resources</h2><p>Manuals, forms and study material</p></div>
+    <div id="res-list"></div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:28px}
+.calbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.calbar h3{font-size:26px}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+.grid7 div{border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);min-height:74px;padding:4px 6px;font-size:13px}
+.grid7 .dow{min-height:auto;font-weight:700;color:var(--soft);text-align:center;background:var(--panel)}
+.grid7 .out{background:var(--panel);color:var(--soft)}
+.grid7 .is-today{box-shadow:inset 0 0 0 2px var(--red)}
+.grid7 .d{font-weight:700}
+.chip{display:block;background:var(--redbg);color:#fff;border-radius:3px;padding:1px 4px;margin-top:3px;font-size:12px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.k-ftx{background:#141414}
+.chip.k-academic{background:#7a6f70}
+.agenda .ev{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--rule)}
+.agenda time{font-weight:700;white-space:nowrap}
+.agenda span{display:block;font-size:14px;color:var(--soft)}
+@media(max-width:820px){.cal{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.grid7 div{min-height:52px;padding:2px}.chip{font-size:0;height:6px;padding:0}}
+</style>
+<section class="band alt" id="calendar">
+  <div class="wrap">
+    <div class="sec-head"><h2>Calendar of events</h2><p>Training, ceremonies and academic dates</p></div>
+    <div class="cal">
+      <div>
+        <div class="calbar">
+          <button class="btn" id="cal-prev" aria-label="Previous month">←</button>
+          <h3 id="cal-title"></h3>
+          <button class="btn" id="cal-next" aria-label="Next month">→</button>
+        </div>
+        <div class="grid7" id="cal-grid"></div>
+      </div>
+      <div class="agenda">
+        <h3 style="font-size:24px;margin-bottom:8px">All upcoming</h3>
+        <div id="agenda"></div>
+      </div>
+    </div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
+.week{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px}
+.day{border:1px solid var(--rule);border-radius:8px;overflow:hidden;background:var(--bg)}
+.day header{background:var(--ink);color:var(--bg);padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-family:"Saira Condensed",sans-serif;font-size:20px;font-weight:700}
+.day.is-today header{background:var(--redbg);color:#fff}
+.day .body{padding:10px 12px}
+.day .body b{display:block;font-size:17px}
+.day .body p{margin:4px 0 0;font-size:15px}
+.day .meta{font-size:14px;color:var(--soft)}
+.day.rest .body{color:var(--soft)}
+</style>
+<section class="band" id="pt">
+  <div class="wrap">
+    <div class="sec-head"><h2>PT plan</h2><p id="pt-week"></p></div>
+    <div class="week" id="pt-list"></div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<section class="band alt" id="lab">
+  <div class="wrap">
+    <div class="sec-head"><h2>Lab plan</h2><p id="lab-week"></p></div>
+    <div class="week" id="lab-list"></div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
+.rhythm{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.rhythm .col{border-right:1px solid var(--rule)}
+.rhythm .col:last-child{border-right:0}
+.rhythm h3{background:var(--ink);color:var(--bg);font-size:20px;padding:8px 12px}
+.rhythm .col.is-today h3{background:var(--redbg);color:#fff}
+.rhythm ul{list-style:none;margin:0;padding:0}
+.rhythm li{padding:10px 12px;border-top:1px solid var(--rule);font-size:15px}
+.rhythm li:first-child{border-top:0}
+.rhythm .t{display:block;font-family:"Saira Condensed",sans-serif;font-weight:700;font-size:19px;color:var(--red);white-space:nowrap}
+@media(max-width:900px){.rhythm{grid-template-columns:minmax(0,1fr)}.rhythm .col{border-right:0;border-bottom:1px solid var(--rule)}}
+</style>
+<section class="band" id="rhythm">
+  <div class="wrap">
+    <div class="sec-head"><h2>Weekly battle rhythm</h2><p>Standing events every week of the semester</p></div>
+    <div class="rhythm" id="rhythm-grid"></div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
+.aftbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.aftbar label{font-size:14px;color:var(--soft);font-weight:600}
+.lb{display:grid;gap:8px}
+.lb .row{display:grid;grid-template-columns:2em minmax(7em,12em) minmax(0,1fr) 3.5em;gap:12px;align-items:center}
+.lb .rk{font-family:"Saira Condensed",sans-serif;font-weight:800;font-size:22px;color:var(--soft)}
+.lb .row:nth-child(-n+3) .rk{color:var(--red)}
+.track{height:22px;background:var(--panel);border-radius:4px;overflow:hidden}
+.fill{height:100%;background:var(--redbg);border-radius:4px}
+.fill.low{background:#7a6f70}
+.lb .v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.fail{color:var(--red);font-weight:700}
+.legend{font-size:14px;color:var(--soft);margin:12px 0 0}
+@media(max-width:520px){.lb .row{grid-template-columns:1.6em minmax(0,1fr) 3em}.lb .track{grid-column:2/-1;grid-row:2}}
+</style>
+<section class="band alt" id="aft">
+  <div class="wrap">
+    <div class="sec-head"><h2>AFT scores</h2><p>Army Fitness Test · points per event, 0–100</p></div>
+    <div class="aftbar">
+      <div class="seg" role="group" aria-label="View">
+        <button class="btn" data-view="test" aria-pressed="true">By test</button>
+        <button class="btn" data-view="cadet" aria-pressed="false">By cadet</button>
+        <button class="btn" data-view="board" aria-pressed="false">Event leaderboard</button>
+      </div>
+      <label for="aft-pick" id="aft-pick-label">Test</label>
+      <select id="aft-pick"></select>
+    </div>
+    <div id="aft-out"></div>
+    <p class="legend">60 points is the minimum in each event. Scores shown below 60 are marked in red.</p>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<section class="band" id="workouts">
+  <div class="wrap">
+    <div class="sec-head"><h2>Named workouts</h2><p>Best results on the battalion's benchmark workouts</p></div>
+    <div class="scroll"><table class="stack"><thead><tr><th>Workout</th><th>What it is</th><th>Cadet</th><th class="n">Result</th><th class="n">Date</th></tr></thead><tbody id="wod"></tbody></table></div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
+.contact{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px}
+.share{border:1px solid var(--rule);border-radius:8px;padding:16px;background:var(--bg)}
+.share label{display:block;font-size:14px;font-weight:600;color:var(--soft);margin-bottom:6px}
+.share input{width:100%}
+#qr{background:#fff;padding:12px;border-radius:6px;width:max-content;margin:14px 0 8px}
+#qr img,#qr canvas{display:block;width:180px;height:180px}
+.links{list-style:none;padding:0;margin:16px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px}
+@media(max-width:760px){.contact{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band alt" id="contacts">
+  <div class="wrap">
+    <div class="sec-head"><h2>Contacts and links</h2><p>Cadre, recruiting and partners</p></div>
+    <div class="contact">
+      <div>
+        <div class="cols" id="contact-list"></div>
+        <ul class="links" id="link-list"></ul>
+      </div>
+      <details class="share" open>
+        <summary>Share this page</summary>
+        <label for="share-url">Dashboard address</label>
+        <input id="share-url" type="url" value="https://apsurotc.github.io/APSU-ROTC-Dashboard/">
+        <div id="qr" aria-label="QR code for the dashboard address"></div>
+        <button class="btn" id="copy-url">Copy link</button>
+      </details>
+    </div>
+    <a class="top" href="#top">Back to top ↑</a>
+  </div>
+</section>
+
+<style>
+.foot{background:var(--redbg);color:#fff;padding:24px max(5vw,16px)}
+.foot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+.foot a{color:#fff}
+.edit textarea{width:100%;min-height:280px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:6px;padding:10px;background:var(--bg)}
+.edit .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+#edit-msg{font-size:14px;color:var(--soft)}
+</style>
+<section class="band" id="update">
+  <div class="wrap">
+    <details class="edit">
+      <summary>Update the data</summary>
+      <p class="sample">All content lives in one block of data. Edit it here and press Apply to preview your changes in this browser. To publish them for everyone, paste the same data into index.html on GitHub (or ask Claude to update it).</p>
+      <textarea id="data-box" aria-label="Dashboard data" spellcheck="false"></textarea>
+      <div class="row"><button class="btn" id="apply">Apply</button><button class="btn" id="reset">Reset</button><span id="edit-msg" role="status"></span></div>
+    </details>
+  </div>
+</section>
+<footer class="foot">
+  <div class="wrap"><span>Austin Peay State University · Army ROTC</span><a href="#top">Back to top ↑</a></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const SAMPLE = {
+  announcements: [],
+  events: [],
+  leaders: { staff: [], companies: [] },
+  resources: [
+    {group:"Doctrine and manuals", items:[
+      {title:"FM 7-22 Holistic Health and Fitness", note:"PT planning and the H2F model", url:"https://armypubs.army.mil"},
+      {title:"TC 3-21.76 Ranger Handbook", note:"Troop leading procedures, patrolling", url:"https://armypubs.army.mil"},
+      {title:"AR 670-1 Wear and Appearance", note:"Uniform standards", url:"https://armypubs.army.mil"}]}
+  ],
+  ptWeek: "",
+  pt: [],
+  labWeek: "",
+  lab: [],
+  rhythm: [],
+  aftEvents: ["Deadlift","Push-up","Sprint-drag-carry","Plank","2-mile run"],
+  aftTests: [],
+  workouts: [],
+  contacts: [],
+  links: [
+    {title:"goarmy.com/rotc", url:"https://www.goarmy.com/careers-and-jobs/find-your-path/army-officers/rotc"},
+    {title:"Austin Peay State University", url:"https://www.apsu.edu"},
+    {title:"Army Publishing Directorate", url:"https://armypubs.army.mil"}
+  ]
+};
+
+let D;
+try { D = JSON.parse(localStorage.getItem('apsu-rotc-data')) || SAMPLE; } catch(e) { D = SAMPLE; }
+
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const pd = s => { const [y,m,d] = String(s).split('-').map(Number); return new Date(y, (m||1)-1, d||1); };
+const now = new Date();
+const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt = d => `${MON[d.getMonth()]} ${d.getDate()}`;
+const todayName = DAYS[today.getDay()];
+const safeUrl = u => /^(https?:|#|mailto:|tel:)/i.test(String(u)) ? u : '#';
+const EMPTY = t => `<p class="sample">${esc(t)}</p>`;
+const total = p => p.reduce((a,b) => a + Number(b||0), 0);
+
+function render(){
+  $('today-label').textContent = `${DAYS[today.getDay()]}, ${fmt(today)}, ${today.getFullYear()}`;
+
+  const r = (D.rhythm||[]).find(x => x.day === todayName);
+  $('today-head').textContent = r ? `Today · ${todayName}` : 'Today';
+  const hm = now.getHours()*100 + now.getMinutes();
+  const items = r ? r.items : [];
+  let cur = -1; items.forEach((it,i) => { if (Number(it.t) <= hm) cur = i; });
+  $('today-list').innerHTML = items.length ? items.map((it,i) =>
+    `<li class="${i===cur?'now':''}"><div class="t">${esc(it.t)}</div><div><b>${esc(it.e)}</b>${i===cur?'<span>Happening now or most recent</span>':''}</div></li>`).join('')
+    : '<li><div class="t">—</div><div><b>Nothing posted for today</b><span>Check back soon.</span></div></li>';
+
+  const news = [...(D.announcements||[])].sort((a,b) => (b.pinned?1:0)-(a.pinned?1:0) || pd(b.date)-pd(a.date));
+  $('news-list').innerHTML = (news.length ? '' : EMPTY('No announcements yet.')) + news.map(n => `<article><time>${esc(fmt(pd(n.date)))}</time><h4>${esc(n.title)}${n.pinned?'<span class="pin">Pinned</span>':''}</h4><p>${esc(n.body)}</p></article>`).join('');
+
+  const upcoming = (D.events||[]).filter(e => pd(e.date) >= today).sort((a,b) => pd(a.date)-pd(b.date));
+  $('next-list').innerHTML = upcoming.slice(0,4).map(e => { const d = pd(e.date);
+    return `<div class="ev"><div class="datebox"><small>${MON[d.getMonth()]}</small><strong>${d.getDate()}</strong></div><div><b>${esc(e.title)}</b><span>${esc(e.where)}</span></div></div>`; }).join('') || '<p class="sample">Nothing scheduled.</p>';
+  $('agenda').innerHTML = upcoming.map(e => `<div class="ev"><time>${esc(fmt(pd(e.date)))}</time><div><b>${esc(e.title)}</b><span>${esc(e.where)}</span></div></div>`).join('') || '<p class="sample">Nothing scheduled.</p>';
+
+  const card = p => `<div class="card"><span class="role">${esc(p.role)}</span><b>${esc(p.name)}</b></div>`;
+  $('leaders-staff').innerHTML = (D.leaders?.staff||[]).map(card).join('') || EMPTY('Battalion staff will be posted soon.');
+  $('leaders-co').innerHTML = (D.leaders?.companies||[]).map(card).join('') || EMPTY('Company leadership will be posted soon.');
+
+  $('res-list').innerHTML = (D.resources||[]).map((g,i) => `<details class="fold" ${i===0?'open':''}><summary>${esc(g.group)}</summary><ul class="res">${
+    g.items.map(it => `<li><a href="${esc(safeUrl(it.url))}">${esc(it.title)}</a><small>${esc(it.note)}</small></li>`).join('')}</ul></details>`).join('') || EMPTY('Resources coming soon.');
+
+  const weekLabel = s => s ? `Week of ${fmt(pd(s))}` : '';
+  $('pt-week').textContent = weekLabel(D.ptWeek);
+  $('lab-week').textContent = weekLabel(D.labWeek);
+  $('pt-list').innerHTML = (D.pt||[]).map(p => `<article class="day ${p.day===todayName?'is-today':''}"><header><span>${esc(p.day)}</span><span>${esc(p.time)}</span></header><div class="body"><b>${esc(p.title)}</b><p>${esc(p.detail)}</p><p class="meta">${esc(p.where)}</p></div></article>`).join('') || EMPTY('This week\'s PT plan will be posted soon.');
+  $('lab-list').innerHTML = (D.lab||[]).map(p => `<article class="day ${p.day===todayName?'is-today':''}"><header><span>${esc(p.day)}</span><span>${esc(p.time)}</span></header><div class="body"><b>${esc(p.title)}</b><p>${esc(p.detail)}</p><p class="meta">${esc(p.where)} · ${esc(p.uniform)}</p></div></article>`).join('') || EMPTY('This week\'s lab plan will be posted soon.');
+
+  $('rhythm-grid').innerHTML = (D.rhythm||[]).map(c => `<div class="col ${c.day===todayName?'is-today':''}"><h3>${esc(c.day)}</h3><ul>${
+    c.items.map(it => `<li><span class="t">${esc(it.t)}</span>${esc(it.e)}</li>`).join('')}</ul></div>`).join('') || EMPTY('The weekly battle rhythm will be posted soon.');
+
+  $('wod').innerHTML = (D.workouts||[]).map(w => `<tr><td data-l="Workout"><b>${esc(w.name)}</b></td><td data-l="What it is">${esc(w.what)}</td><td data-l="Cadet">${esc(w.cadet)}</td><td class="n" data-l="Result">${esc(w.result)}</td><td class="n" data-l="Date">${esc(fmt(pd(w.date)))}</td></tr>`).join('') || '<tr><td colspan="5" class="sample">No results posted yet.</td></tr>';
+
+  $('contact-list').innerHTML = (D.contacts||[]).map(c => `<div class="card"><span class="role">${esc(c.role)}</span><b>${esc(c.name)}</b>${
+    c.phone?`<span>${esc(c.phone)}</span><br>`:''}${c.email?`<a href="mailto:${esc(c.email)}">${esc(c.email)}</a>`:''}</div>`).join('') || EMPTY('Cadre contacts will be posted soon.');
+  $('link-list').innerHTML = (D.links||[]).map(l => `<li><a href="${esc(safeUrl(l.url))}">${esc(l.title)}</a></li>`).join('');
+
+  drawCal(); setupAft();
+}
+
+// Calendar
+let calM = new Date(today.getFullYear(), today.getMonth(), 1);
+function drawCal(){
+  $('cal-title').textContent = calM.toLocaleString('en-US', {month:'long', year:'numeric'});
+  const start = new Date(calM); start.setDate(1 - calM.getDay());
+  let h = DAYS.map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate()+i);
+    if (i >= 35 && d.getMonth() !== calM.getMonth()) break;
+    const evs = (D.events||[]).filter(e => +pd(e.date) === +d);
+    h += `<div class="${d.getMonth()!==calM.getMonth()?'out':''} ${+d===+today?'is-today':''}"><span class="d">${d.getDate()}</span>${
+      evs.map(e => `<span class="chip k-${esc(e.kind)}" title="${esc(e.title)}">${esc(e.title)}</span>`).join('')}</div>`;
+  }
+  $('cal-grid').innerHTML = h;
+}
+$('cal-prev').addEventListener('click', () => { calM = new Date(calM.getFullYear(), calM.getMonth()-1, 1); drawCal(); });
+$('cal-next').addEventListener('click', () => { calM = new Date(calM.getFullYear(), calM.getMonth()+1, 1); drawCal(); });
+
+// AFT
+let view = 'test';
+const cadets = () => [...new Set((D.aftTests||[]).flatMap(t => t.scores.map(s => s.cadet)))].sort();
+function setupAft(){
+  const pick = $('aft-pick'), prev = pick.value;
+  let opts, label;
+  if (view === 'test') { label = 'Test'; opts = (D.aftTests||[]).map((t,i) => [i, `${t.name} (${fmt(pd(t.date))})`]); }
+  else if (view === 'cadet') { label = 'Cadet'; opts = cadets().map(c => [c, c]); }
+  else { label = 'Event'; opts = [['total','Total score'], ...(D.aftEvents||[]).map((e,i) => [i, e])]; }
+  $('aft-pick-label').textContent = label;
+  pick.innerHTML = opts.map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if ([...pick.options].some(o => o.value === prev)) pick.value = prev;
+  drawAft();
+}
+const cell = v => `<td class="n ${v<60?'fail':''}">${esc(v)}</td>`;
+function drawAft(){
+  const out = $('aft-out'), v = $('aft-pick').value, ev = D.aftEvents||[], tests = D.aftTests||[];
+  if (view === 'test') {
+    const t = tests[Number(v)] || tests[0]; if (!t) { out.innerHTML = '<p class="sample">No AFT scores posted yet.</p>'; return; }
+    const rows = [...t.scores].sort((a,b) => total(b.pts)-total(a.pts));
+    out.innerHTML = `<div class="scroll"><table><thead><tr><th>Cadet</th>${ev.map(e => `<th class="n">${esc(e)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${
+      rows.map(s => `<tr><td>${esc(s.cadet)}</td>${s.pts.map(cell).join('')}<td class="n"><b>${total(s.pts)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  } else if (view === 'cadet') {
+    if (!tests.length) { out.innerHTML = EMPTY('No AFT scores posted yet.'); return; }
+    const hist = tests.map(t => ({t, s: t.scores.find(x => x.cadet === v)})).filter(x => x.s);
+    out.innerHTML = `<div class="scroll"><table><thead><tr><th>Test</th>${ev.map(e => `<th class="n">${esc(e)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${
+      hist.map(({t,s}) => `<tr><td>${esc(t.name)}<br><span class="sample">${esc(fmt(pd(t.date)))}</span></td>${s.pts.map(cell).join('')}<td class="n"><b>${total(s.pts)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  } else {
+    const t = tests[0]; if (!t) { out.innerHTML = EMPTY('No AFT scores posted yet.'); return; }
+    const isT = v === 'total', max = isT ? ev.length*100 : 100;
+    const rows = t.scores.map(s => ({c:s.cadet, val: isT ? total(s.pts) : Number(s.pts[Number(v)])})).sort((a,b) => b.val-a.val);
+    out.innerHTML = `<p class="sample" style="margin-top:0">From the most recent test: ${esc(t.name)}</p><div class="lb">${rows.map((r,i) => {
+      const low = isT ? r.val < 60*ev.length : r.val < 60;
+      return `<div class="row"><span class="rk">${i+1}</span><span>${esc(r.c)}</span><div class="track"><div class="fill ${low?'low':''}" style="width:${Math.max(2, r.val/max*100)}%"></div></div><span class="v ${low?'fail':''}">${r.val}</span></div>`; }).join('')}</div>`;
+  }
+}
+document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+  view = b.dataset.view;
+  document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  setupAft();
+}));
+$('aft-pick').addEventListener('change', drawAft);
+
+// Share
+let qr = null;
+function drawQr(){
+  const u = $('share-url').value.trim() || 'https://www.apsu.edu';
+  try {
+    if (!window.QRCode) return;
+    $('qr').innerHTML = ''; qr = new QRCode($('qr'), {text:u, width:180, height:180, colorDark:'#141414', colorLight:'#ffffff'});
+  } catch(e) {}
+}
+$('share-url').addEventListener('input', drawQr);
+$('copy-url').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('share-url').value); $('copy-url').textContent = 'Copied'; }
+  catch(e) { $('copy-url').textContent = 'Select and copy the address above'; }
+  setTimeout(() => $('copy-url').textContent = 'Copy link', 2000);
+});
+
+// Data editor
+$('data-box').value = JSON.stringify(D, null, 2);
+$('apply').addEventListener('click', () => {
+  try { D = JSON.parse($('data-box').value); render(); $('edit-msg').textContent = 'Applied. Saved in this browser only.';
+    try { localStorage.setItem('apsu-rotc-data', JSON.stringify(D)); } catch(e) {} }
+  catch(e) { $('edit-msg').textContent = 'That data has a formatting error: ' + e.message; }
+});
+$('reset').addEventListener('click', () => {
+  D = SAMPLE; $('data-box').value = JSON.stringify(D, null, 2); render();
+  try { localStorage.removeItem('apsu-rotc-data'); } catch(e) {}
+  $('edit-msg').textContent = 'Back to the published data.';
+});
+
+render(); drawQr();
+}
+</script>
+</body>
+</html>
